@@ -55,17 +55,18 @@
   // todo botão de orçamento abre o pop-up (o WhatsApp só abre depois de tudo preenchido)
   var dlg = document.getElementById('orc-dialog');
   var lastBtn = null;
-  var openForm = function (prod) {
-    if (prod) {
+  var openForm = function (prod, cat) {
+    form.interesse.value = prod || '';
+    if (cat) {
       var sel = form.produto;
       for (var i = 0; i < sel.options.length; i++) {
-        if (sel.options[i].value === prod || sel.options[i].text === prod) { sel.selectedIndex = i; break; }
+        if (sel.options[i].value === cat) { sel.selectedIndex = i; break; }
       }
       setErr('produto', '');
     }
     if (typeof dlg.showModal === 'function') { if (!dlg.open) dlg.showModal(); } else { dlg.setAttribute('open', ''); }
     document.body.classList.add('modal-open');
-    var first = !form.nome.value ? form.nome : !form.whatsapp.value ? form.whatsapp : !form.produto.value ? form.produto : !form.quantidade.value ? form.quantidade : form.detalhes;
+    var first = !form.nome.value ? form.nome : !form.whatsapp.value ? form.whatsapp : !form.produto.value ? form.produto : form.quantidade;
     first.focus();
   };
   var closeForm = function () {
@@ -82,7 +83,7 @@
     if (!a) return;
     e.preventDefault();
     lastBtn = a;
-    openForm(a.getAttribute('data-produto'));
+    openForm(a.getAttribute('data-produto'), a.getAttribute('data-cat'));
   });
   if (location.hash === '#orcamento') openForm();
 
@@ -92,26 +93,25 @@
     var nome = clean(form.nome.value, 80);
     var fone = fmtPhone(form.whatsapp.value);
     var foneOk = /^\(\d{2}\) \d{4,5}-\d{4}$/.test(fone);
-    var produto = clean(form.produto.value, 80);
+    var produto = clean(form.produto.value, 100);
     var qtd = clean(form.quantidade.value, 40);
-    var det = clean(form.detalhes.value, 600);
-    setErr('nome', nome ? '' : 'Informe seu nome.');
+    var cidade = clean(form.cidade.value, 60);
+    var interesse = clean(form.interesse.value, 100);
+    setErr('nome', nome.length >= 2 ? '' : 'Informe seu nome ou empresa.');
     setErr('whats', foneOk ? '' : (digits(fone) ? 'Confira o número com DDD.' : 'Informe seu WhatsApp com DDD.'));
-    setErr('produto', produto ? '' : 'Escolha o produto.');
-    setErr('qtd', qtd ? '' : 'Informe a quantidade.');
-    setErr('det', det.length >= 3 ? '' : 'Conte um pouco sobre o material: tamanho, papel, cores ou prazo.');
+    setErr('produto', produto ? '' : 'Selecione o que você precisa.');
     sent.classList.remove('show');
-    if (!nome) { form.nome.focus(); return; }
+    if (nome.length < 2) { form.nome.focus(); return; }
     if (!foneOk) { form.whatsapp.focus(); return; }
     if (!produto) { form.produto.focus(); return; }
-    if (!qtd) { form.quantidade.focus(); return; }
-    if (det.length < 3) { form.detalhes.focus(); return; }
 
     form.whatsapp.value = fone;
-    var msg = 'Olá, Soares Gráfica! Sou ' + nome + ' e quero um orçamento de ' + produto.toLowerCase() + '.';
+    var msg = 'Olá, Soares Gráfica! Sou ' + nome + '.';
+    msg += '\nPreciso de: ' + produto.split(' (')[0] + '.';
+    if (interesse) msg += '\nProduto que vi no site: ' + interesse + '.';
+    if (qtd && qtd !== 'Prefiro não informar') msg += '\nQuantidade aproximada: ' + qtd.toLowerCase() + '.';
+    if (cidade) msg += '\nCidade/Região: ' + cidade + '.';
     msg += '\nMeu WhatsApp: ' + fone + '.';
-    msg += '\nQuantidade: ' + qtd + '.';
-    msg += '\nDetalhes: ' + det;
     var url = 'https://wa.me/' + WA + '?text=' + encodeURIComponent(msg);
 
     sentLink.href = url;

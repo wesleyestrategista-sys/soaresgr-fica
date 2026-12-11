@@ -292,16 +292,34 @@ p{margin:0}
 .form-cta h3{font-size:30px}
 .form-cta p{color:rgba(255,255,255,.82)}
 .form-cta .btn{justify-self:start}
-.modal{border:0;padding:0;margin:auto;width:min(560px,calc(100% - 32px));max-height:calc(100dvh - 32px);border-radius:16px;background:var(--navy);color:#fff;overflow:auto;overscroll-behavior:contain;box-shadow:0 30px 80px -20px rgba(0,0,0,.6)}
+.modal{border:0;padding:0;margin:auto;width:min(440px,calc(100% - 32px));max-height:calc(100dvh - 32px);border-radius:14px;background:#fff;color:#1f2a30;overflow:auto;overscroll-behavior:contain;box-shadow:0 30px 80px -20px rgba(0,0,0,.6)}
 .modal::backdrop{background:rgba(0,20,30,.72)}
 .modal[open]{animation:pop .22s ease-out}
 @keyframes pop{from{opacity:0;transform:translateY(12px)}to{opacity:1;transform:none}}
-.modal .form{border-radius:0;padding-top:clamp(28px,4vw,44px)}
-.modal-x{position:absolute;top:10px;right:10px;width:44px;height:44px;border:0;border-radius:50%;background:rgba(255,255,255,.1);color:#fff;display:flex;align-items:center;justify-content:center;cursor:pointer;z-index:1}
-.modal-x:hover{background:rgba(255,255,255,.2)}
-.modal h3{padding-right:48px}
+.modal .form{background:#fff;color:#1f2a30;border-radius:0;padding:26px 24px 24px;gap:16px}
+.modal .form h3{display:flex;align-items:center;gap:10px;font:700 19px/1.25 var(--b);color:#1f2a30;padding-right:40px}
+.modal .form h3 .ico{width:24px;height:24px;color:#25d366;stroke-width:2.2}
+.modal .form .sub{font-size:14px;line-height:1.45;color:#5b6770;margin-top:-6px}
+.modal .field{gap:8px}
+.modal .field label{font:700 16px/1.3 var(--b);color:#1f2a30}
+.modal .field label span{color:#8a959c;font-weight:400}
+.modal .field input,.modal .field select{min-height:44px;padding:9px 12px;border:1px solid #d7dde1;border-radius:4px;background:#fff;color:#1f2a30;font:400 17px/1.3 var(--b)}
+.modal .field input::placeholder{color:#8a959c}
+.modal .field input:focus,.modal .field select:focus{border-color:#25d366;box-shadow:0 0 0 3px rgba(37,211,102,.2);background:#fff}
+.modal .field .err{color:#c2410c}
+.modal .field.bad input,.modal .field.bad select{border-color:#ea580c}
+.btn-wa{width:100%;min-height:50px;border-radius:8px;background:#25d366;color:#fff;font-size:17px;font-weight:700}
+.btn-wa:hover{background:#20bd5a;box-shadow:0 10px 24px -12px rgba(37,211,102,.9)}
+.btn-wa .ico{width:20px;height:20px;stroke-width:2.2}
+.modal .sent{background:#ecfdf3;border-color:#a7e8c0;color:#14532d}
+.modal .sent a{color:#166534}
+.modal-x{position:absolute;top:12px;right:12px;width:44px;height:44px;border:0;border-radius:50%;background:transparent;color:#8a959c;display:flex;align-items:center;justify-content:center;cursor:pointer;z-index:1}
+.modal-x:hover{background:#f1f4f6;color:#1f2a30}
+.modal-x .ico{width:20px;height:20px}
 body.modal-open{overflow:hidden}
-@media (max-width:560px){
+@media (max-width:480px){
   .form-cta .btn{justify-self:stretch}
-  .modal{width:100%;max-width:100%;height:100dvh;max-height:100dvh;border-radius:0;margin:0}
+  .modal{width:calc(100% - 20px);max-height:calc(100dvh - 20px)}
+  .modal .form{padding:22px 18px 20px}
 }
+.field .err:empty{display:none}
