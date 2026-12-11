@@ -27,6 +27,7 @@
   // formulário de orçamento: monta a mensagem e abre o WhatsApp (sem backend, nenhum dado é gravado)
   var form = document.getElementById('orcamento');
   if (!form) return;
+
   var sent = document.getElementById('form-sent');
   var sentLink = document.getElementById('form-link');
   var clean = function (v, max) { return String(v || '').replace(/\s+/g, ' ').trim().slice(0, max); };
@@ -51,6 +52,40 @@
   };
   form.whatsapp.addEventListener('input', function () { form.whatsapp.value = fmtPhone(form.whatsapp.value); });
 
+  // todo botão de orçamento abre o pop-up (o WhatsApp só abre depois de tudo preenchido)
+  var dlg = document.getElementById('orc-dialog');
+  var lastBtn = null;
+  var openForm = function (prod) {
+    if (prod) {
+      var sel = form.produto;
+      for (var i = 0; i < sel.options.length; i++) {
+        if (sel.options[i].value === prod || sel.options[i].text === prod) { sel.selectedIndex = i; break; }
+      }
+      setErr('produto', '');
+    }
+    if (typeof dlg.showModal === 'function') { if (!dlg.open) dlg.showModal(); } else { dlg.setAttribute('open', ''); }
+    document.body.classList.add('modal-open');
+    var first = !form.nome.value ? form.nome : !form.whatsapp.value ? form.whatsapp : !form.produto.value ? form.produto : !form.quantidade.value ? form.quantidade : form.detalhes;
+    first.focus();
+  };
+  var closeForm = function () {
+    if (dlg.open) { if (typeof dlg.close === 'function') dlg.close(); else dlg.removeAttribute('open'); }
+  };
+  dlg.addEventListener('close', function () {
+    document.body.classList.remove('modal-open');
+    if (lastBtn) lastBtn.focus({ preventScroll: true });
+  });
+  dlg.addEventListener('click', function (e) { if (e.target === dlg) closeForm(); });
+  dlg.querySelector('.modal-x').addEventListener('click', closeForm);
+  document.addEventListener('click', function (e) {
+    var a = e.target.closest('[data-orc]');
+    if (!a) return;
+    e.preventDefault();
+    lastBtn = a;
+    openForm(a.getAttribute('data-produto'));
+  });
+  if (location.hash === '#orcamento') openForm();
+
   form.addEventListener('submit', function (e) {
     e.preventDefault();
     if (form.empresa_site.value) return; // honeypot
@@ -63,15 +98,20 @@
     setErr('nome', nome ? '' : 'Informe seu nome.');
     setErr('whats', foneOk ? '' : (digits(fone) ? 'Confira o número com DDD.' : 'Informe seu WhatsApp com DDD.'));
     setErr('produto', produto ? '' : 'Escolha o produto.');
+    setErr('qtd', qtd ? '' : 'Informe a quantidade.');
+    setErr('det', det.length >= 3 ? '' : 'Conte um pouco sobre o material: tamanho, papel, cores ou prazo.');
+    sent.classList.remove('show');
     if (!nome) { form.nome.focus(); return; }
     if (!foneOk) { form.whatsapp.focus(); return; }
     if (!produto) { form.produto.focus(); return; }
+    if (!qtd) { form.quantidade.focus(); return; }
+    if (det.length < 3) { form.detalhes.focus(); return; }
 
     form.whatsapp.value = fone;
     var msg = 'Olá, Soares Gráfica! Sou ' + nome + ' e quero um orçamento de ' + produto.toLowerCase() + '.';
     msg += '\nMeu WhatsApp: ' + fone + '.';
-    if (qtd) msg += '\nQuantidade: ' + qtd + '.';
-    if (det) msg += '\nDetalhes: ' + det;
+    msg += '\nQuantidade: ' + qtd + '.';
+    msg += '\nDetalhes: ' + det;
     var url = 'https://wa.me/' + WA + '?text=' + encodeURIComponent(msg);
 
     sentLink.href = url;
